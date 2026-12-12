@@ -101,7 +101,7 @@ export const updateProfile = async(req,res)=>{          /// update profile
     const userid = req.User._id;
 
     if(!profile_pic){
-      res.status(500).json({message:"required profile picture"})
+      return res.status(400).json({message:"required profile picture"})
     }
     const uploadRespones = await cloudinary.uploader.upload(profile_pic);
     const updatedRespone = await user.findByIdAndUpdate(userid ,{profile_pic:uploadRespones.secure_url} ,{new:true})
@@ -110,7 +110,8 @@ export const updateProfile = async(req,res)=>{          /// update profile
 
   }
   catch(error){
-    res.status(400).json({message:"internal server error"})
+    console.log("updateProfile error:", error);
+    res.status(500).json({message:"internal server error"})
 
   }
 }

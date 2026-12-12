@@ -2,7 +2,7 @@ import {create} from "zustand"
 import { axiosInstance } from "../lib/axios.js";
 import toast from "react-hot-toast";
 
-export const useAuthStore = create((set)=>( {
+export const useAuthStore = create((set, get)=>( {
   authuser:null,
   isSigningUp :false,
   isLoggingIn : false,
@@ -39,7 +39,7 @@ export const useAuthStore = create((set)=>( {
       await axiosInstance.post("/auth/logout");
       set({ authuser: null });
       toast.success("Logged out successfully");
-      get().disconnectSocket();
+      get().disconnectSocket?.();
     } catch (error) {
       toast.error(error.response.data.message);
     }
@@ -61,12 +61,12 @@ export const useAuthStore = create((set)=>( {
   updateProfile: async (data) => {
     set({ isUpdatingProfile: true });
     try {
-      const res = await axiosInstance.put("/auth/Update_Profile", data);
+      const res = await axiosInstance.put("/auth/update-profile", data);
       set({ authuser: res.data });
       toast.success("Profile updated successfully");
     } catch (error) {
-     // console.log("error in update profile:", error);
-     // toast.error(error.response.data.message);
+      console.log("error in update profile:", error);
+     toast.error(error.response?.data?.message || error.message);
     } finally {
       set({ isUpdatingProfile: false });
     }
