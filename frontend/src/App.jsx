@@ -9,11 +9,13 @@ import Settingpage from "./pages/settingsPage.jsx";
 import {Toaster} from 'react-hot-toast'
 
 import { useAuthStore } from './store/useAuthStore.js';
+import { useThemeStore } from './store/usethemeStore.js';
 import{Loader} from "lucide-react"
 
 
  const App = () => {
   const{authuser , checkAuth , ischeckingAuth} = useAuthStore()
+  const {theme}= useThemeStore()
   useEffect(()=>{
     checkAuth()
   },[checkAuth])
@@ -30,7 +32,7 @@ import{Loader} from "lucide-react"
       return (
 
 
-    <div >
+    <div data-theme={theme}>
       <Navbar/>
 
     <Routes>
