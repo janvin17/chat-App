@@ -1,9 +1,9 @@
-import {useChatStore}  from "../store/userChatStore.js"
+import useChatStore  from "../store/useChatStore.js"
 //  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
 
 import Sidebar from "../components/sidebar.jsx";
 import NoChatSelected from "../components/noChatSelected.jsx";
-//import ChatContainer from "../components/ChatContainer";
+import ChatContainer from "../components/chat.container.jsx";
 
 const HomePage = () => {
   const { selectedUser } = useChatStore();
