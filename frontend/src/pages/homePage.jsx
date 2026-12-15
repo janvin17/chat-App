@@ -1,4 +1,4 @@
-import useChatStore  from "../store/useChatStore.js"
+import {useChatStore}  from "../store/userChatStore.js"
 //  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
 
 import Sidebar from "../components/sidebar.jsx";
