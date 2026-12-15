@@ -38,7 +38,7 @@ import{Loader} from "lucide-react"
     <Routes>
       <Route path="/" element={authuser ? <Homepage/>:<Navigate to = "/login"/>}/>
         <Route path="/signup" element={!authuser ? <Signpage /> : <Navigate to="/" />} />
-        <Route path="/login" element={!authuser ? <Loginpage /> : <Navigate to="/signup" />} />
+        <Route path="/login" element={!authuser ? <Loginpage /> : <Navigate to="/" />} />
         <Route path="/settings" element={<Settingpage />} />
         <Route path="/profile" element={authuser ? <Profilepage /> : <Navigate to="/login" />} />
     </Routes>

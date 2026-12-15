@@ -1,7 +1,8 @@
 import {create} from "zustand"
 import { axiosInstance } from "../lib/axios.js";
 import toast from "react-hot-toast";
-import {io, Socket} from "socket.io-client"
+import {io} from "socket.io-client"
+const BASE_URL = "http://localhost:5001";
 
 export const useAuthStore = create((set, get)=>( {
   authuser:null,
@@ -10,7 +11,7 @@ export const useAuthStore = create((set, get)=>( {
   isLoggingIn : false,
   isUpdatingProfile: false ,
   ischeckingAuth:true,
-  Socket:null,
+  socket:null,
 
 
   checkAuth: async () => {
@@ -77,25 +78,25 @@ export const useAuthStore = create((set, get)=>( {
       set({ isUpdatingProfile: false });
     }
   },
-  connectSocket: () => {
+    connectSocket: () => {
     const { authuser } = get();
-    if (!authuser || get().socket?.connected) return;
+    if (!authuser || get().socket) return;
 
     const socket = io(BASE_URL, {
       query: {
-        userId: authuser._id,
+        userID: authuser._id,
       },
     });
-    socket.connect();
 
-    set({ socket: socket });
+    set({ socket });
 
     socket.on("getOnlineUsers", (userIds) => {
       set({ onlineUsers: userIds });
     });
   },
   disconnectSocket: () => {
-    if (get().socket?.connected) get().socket.disconnect();
+    get().socket?.disconnect();
+    set({ socket: null, onlineUsers: [] });
   },
 
 
