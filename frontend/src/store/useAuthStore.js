@@ -1,6 +1,7 @@
 import {create} from "zustand"
 import { axiosInstance } from "../lib/axios.js";
 import toast from "react-hot-toast";
+import {io, Socket} from "socket.io-client"
 
 export const useAuthStore = create((set, get)=>( {
   authuser:null,
@@ -9,12 +10,14 @@ export const useAuthStore = create((set, get)=>( {
   isLoggingIn : false,
   isUpdatingProfile: false ,
   ischeckingAuth:true,
+  Socket:null,
 
 
   checkAuth: async () => {
     try {
       const res = await axiosInstance.get("/auth/check");
       set({ authuser: res.data });
+      get().connectSocket();
     } catch (error) {
       //console.log("error in auth" , error)
       set({ authuser: null });
@@ -28,6 +31,7 @@ export const useAuthStore = create((set, get)=>( {
       const res = await axiosInstance.post("/auth/signup", data);
       set({ authuser: res.data });
       toast.success("Account created successfully");
+        get().connectSocket();
 
     } catch (error) {                                         // new
     toast.error(error.response?.data?.message || error.message);
@@ -51,6 +55,7 @@ export const useAuthStore = create((set, get)=>( {
       const res = await axiosInstance.post("/auth/login", data);
       set({ authuser: res.data });
       toast.success("Logged in successfully");
+       get().connectSocket();
 
 
     } catch (error) {
@@ -71,6 +76,26 @@ export const useAuthStore = create((set, get)=>( {
     } finally {
       set({ isUpdatingProfile: false });
     }
+  },
+  connectSocket: () => {
+    const { authUser } = get();
+    if (!authUser || get().socket?.connected) return;
+
+    const socket = io(BASE_URL, {
+      query: {
+        userId: authUser._id,
+      },
+    });
+    socket.connect();
+
+    set({ socket: socket });
+
+    socket.on("getOnlineUsers", (userIds) => {
+      set({ onlineUsers: userIds });
+    });
+  },
+  disconnectSocket: () => {
+    if (get().socket?.connected) get().socket.disconnect();
   },
 
 
