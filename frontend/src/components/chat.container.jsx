@@ -5,7 +5,7 @@ import ChatHeader from "./Chat.header.jsx";
 import MessageInput from "./messageInput.jsx";
 import MessageSkeleton from "./skeleton/messageSkeleton.jsx";
 import { useAuthStore } from "../store/useAuthStore";
-//import { formatMessageTime } from "../lib/utils";
+import { formatMessageTime } from "../lib/utils";
 
 const ChatContainer = () => {
   const {
@@ -51,7 +51,7 @@ const ChatContainer = () => {
         {messages.map((messages) => (
           <div
             key={messages._id}
-            className={`chat ${messages.senderId === authuser._id ? "chat-end" : "chat-start"}`}
+            className={`chat ${messages.senderID === authuser._id ? "chat-end" : "chat-start"}`}
             ref={messageEndRef}
           >
             <div className=" chat-image avatar">
