@@ -24,7 +24,7 @@ export const getMessages = async(req,res)=>{
     const{id:UsertoChatID} = req.params
     const senderID = req.User._id
 
-    const messages = await message.find({
+    const messages = await messages.find({
       $or:[{ senderID:senderID ,reciverID:UsertoChatID},
         {senderID:UsertoChatID , reciverID:senderID}
       ]
@@ -34,8 +34,8 @@ export const getMessages = async(req,res)=>{
     res.status(200).json(messages)
 
   } catch (error) {
+    console.log("getMessages error:", error);
     return res.status(500).json({message:"failed to load messages"})
-
   }
 
 }

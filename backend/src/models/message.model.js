@@ -19,5 +19,5 @@ senderID:{
 },
 },
 {timestamps:true})
-const message = mongoose.model("message" , messageSchema)
-export default message ; 
+const messages = mongoose.model("messages" , messageSchema)
+export default messages;
