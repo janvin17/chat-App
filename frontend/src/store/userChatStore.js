@@ -9,6 +9,7 @@ export const useChatStore = create((set, get) => ({
   selectedUser: null,
   isUsersLoading: false,
   isMessagesLoading: false,
+    setSelectedUser: (selectedUser) => set({ selectedUser, messages: [] }),
 
   getUsers: async () => {
     set({ isUsersLoading: true });
@@ -21,10 +22,10 @@ export const useChatStore = create((set, get) => ({
       set({ isUsersLoading: false });
     }
   },
-  getMessages: async (userId) => {
+  getMessages: async (userID) => {
     set({ isMessagesLoading: true });
     try {
-      const res = await axiosInstance.get(`/messages/${userId}`);
+      const res = await axiosInstance.get(`/messages/${userID}`);
       set({ messages: res.data });
     } catch (error) {
       toast.error(error.response.data.message);
