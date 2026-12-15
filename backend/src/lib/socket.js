@@ -19,19 +19,18 @@ export function getReceiverSocketId(userID) {
 const userSocketMap = {}; // {userId: socketId}
 
 io.on("connection", (socket) => {
-  console.log("A user connected", socket.id);
-
-  const userId = socket.handshake.query.userID;
+  const userID = socket.handshake.query.userID;
+  console.log("A user connected", socket.id, "userID:", userID);
   if (userID) userSocketMap[userID] = socket.id;
 
-  // io.emit() is used to send events to all the connected clients
   io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
   socket.on("disconnect", () => {
-    console.log("A user disconnected", socket.id);
-    delete userSocketMap[userID];
+    console.log("A user disconnected", socket.id, "userID:", userID);
+    if (userSocketMap[userID] === socket.id) delete userSocketMap[userID];
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
   });
 });
+
 
 export { io, app, server };

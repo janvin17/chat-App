@@ -1,4 +1,7 @@
 import user from "../models/user.model.js"
+import cloudinary from "../lib/cloudnary.js";
+import { io } from "../lib/socket.js";
+import { getReceiverSocketId } from "../lib/socket.js";
 
 import message from "../models/message.model.js";
 export const getUserForSideBar = async(req,res)=>{
@@ -24,7 +27,7 @@ export const getMessages = async(req,res)=>{
     const{id:UsertoChatID} = req.params
     const senderID = req.User._id
 
-    const messages = await messages.find({
+    const message = await messages.find({
       $or:[{ senderID:senderID ,reciverID:UsertoChatID},
         {senderID:UsertoChatID , reciverID:senderID}
       ]
@@ -60,6 +63,10 @@ export const sendMessage = async (req,res) => {
     } )
     await newMessage.save();
     res.status(201).json(newMessage)
+    const receiverSocketId = getReceiverSocketId(reciverID);
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("newMessage", newMessage);
+    }
 
   } catch (error) {
     res.status(500).json({message:"message loading issue"})
