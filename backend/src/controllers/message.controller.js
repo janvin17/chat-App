@@ -27,7 +27,7 @@ export const getMessages = async(req,res)=>{
     const{id:UsertoChatID} = req.params
     const senderID = req.User._id
 
-    const message = await messages.find({
+    const messages = await message.find({
       $or:[{ senderID:senderID ,reciverID:UsertoChatID},
         {senderID:UsertoChatID , reciverID:senderID}
       ]
