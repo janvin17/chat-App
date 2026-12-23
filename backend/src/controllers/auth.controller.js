@@ -48,39 +48,52 @@ export const signup = async (req ,res)=>{          // signup
 
   }
 }
-export const login = async (req ,res)=>{     //  login
-  const {email , password} = req.body
+export const login = async (req, res) => { // login
+  const { email, password } = req.body || {};
 
   try {
-      const User = await user.findOne({email});
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
 
-      if(!User) return res.status(400).json({message : "account doesn't exists"});
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Invalid login data" });
+    }
 
-      const isPassWordCorrect = await bcrypt.compare(password , User.password)
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/\S+@\S+\.\S+/.test(trimmedEmail)) {
+      return res.status(400).json({ message: "Invalid email format" });
+    }
 
-      if(!isPassWordCorrect){
-        return res.status(400).json({message: "invaild password"});
-      }
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
 
-      generateToken(User._id , res)
+    const User = await user.findOne({ email: trimmedEmail });
 
-      res.status(200).json({
-        _id:User._id,
-          fullName:User.fullName,
-          email:User.email,
-          profile_pic:User.profile_pic,
+    if (!User) {
+      return res.status(400).json({ message: "Invalid email or password" });
+    }
 
-      })
+    const isPassWordCorrect = await bcrypt.compare(password, User.password);
 
+    if (!isPassWordCorrect) {
+      return res.status(400).json({ message: "Invalid email or password" });
+    }
 
+    generateToken(User._id, res);
 
+    return res.status(200).json({
+      _id: User._id,
+      fullName: User.fullName,
+      email: User.email,
+      profile_pic: User.profile_pic,
+    });
   } catch (error) {
-    console.log("invaild login" , error.message);
-    res.status(500).json({message:"server issue"})
-
+    console.log("invalid login", error.message);
+    return res.status(500).json({ message: "server issue" });
   }
-
-}
+};
 export const logout = (req ,res)=>{                 /// logout
   try {
     res.cookie("JWT" , "", { maxAge:0})
